@@ -35,7 +35,6 @@ def detect(path, z, dx, dy, method, track_input, steps):
 
 
 def noise_floor(features, t, z, dx, dy):
-    """Robust RMS height noise of the land [nm] (see module docstring)."""
     t, n = pit_shape._frame(t)
     ny, nx = z.shape
     Xg, Yg = (np.arange(nx) + 0.5) * dx, (np.arange(ny) + 0.5) * dy
@@ -60,7 +59,6 @@ def noise_floor(features, t, z, dx, dy):
 
 
 def edge_slope(P):
-    """Steepest wall slope [nm/nm] of the mean along-track profile (all pits)."""
     m = np.nanmean(P["along"], 0)
     u = P["u"] * 1e3
     core = np.abs(P["u"]) < np.median(P["L"])
@@ -69,7 +67,6 @@ def edge_slope(P):
 
 
 def process(path, method="watershed", track_input="enhanced", direction="average"):
-    """One scan -> dict(res, tr, dx, dy, steps, depth, profiles, sigma_z, slope, sigma_L_floor)."""
     with quiet():
         z, dx, dy = filt.load_height(path, "Z-Axis", direction)
     steps = steps_for(path)
@@ -88,8 +85,6 @@ def process(path, method="watershed", track_input="enhanced", direction="average
 
 
 def direction_lengths(path, t, steps, method, track_input, length_fn):
-    """Pits detected separately in the forward and backward image; length_fn(features, t,
-    height, dx, dy) -> lengths [µm].  Also returns the forward/backward lag [µm]."""
     out = {}
     for d in ("Scan forward", "Scan backward"):
         with quiet():
@@ -105,10 +100,6 @@ def direction_lengths(path, t, steps, method, track_input, length_fn):
 
 
 def track_spacings(tr, sigma_c=0.0):
-    """One pitch measurement per pair of adjacent tracks: difference of the mean
-    across-track position v of the pits on track k+1 and on track k.
-    Returns (spacings, measurement error of each spacing): a pit centre carries the
-    noise-floor error sigma_c, a track mean of n pits sigma_c/sqrt(n)."""
     g = tr["grouping"]
     ids = np.unique(g["id"])
     vbar = {k: g["v"][g["id"] == k].mean() for k in ids}
@@ -148,8 +139,6 @@ def pitch_summary(rows, nominal, label=""):
 
 
 def depth_summary(rows, exclude=()):
-    """Pooled pit depth.  `exclude`: scan names listed in the table but left out of the
-    pooled depth (e.g. scans too coarse for the tip to reach the pit bottom)."""
     print(f"\n=== Pit depth and noise floor, {len(rows)} scans"
           + (f"  (not pooled: {', '.join(exclude)})" if exclude else ""))
     all_rows = rows
@@ -193,15 +182,11 @@ def depth_summary(rows, exclude=()):
 
 
 def slope_meas(sigma_L, n):
-    """Noise-floor error of a comb slope (channel bit) fitted to lengths of runs n:
-    sigma_L / sqrt(sum (n - mean n)^2).  A common offset of all lengths cancels."""
     n = np.asarray(n, float)
     return sigma_L / np.sqrt(np.sum((n - n.mean()) ** 2))
 
 
 def uncertainty_table(entries, title="Uncertainty summary"):
-    """entries: [(name, value, stat, meas, unit)] -> prints value, statistical and
-    measurement parts and the total sqrt(stat^2 + meas^2)."""
     print(f"\n=== {title}  (total = sqrt(statistical² + measurement²); AFM calibration not included)")
     print(f"{'quantity':>26} {'value':>10} {'statistical':>12} {'measurement':>12} {'total':>10}")
     out = {}

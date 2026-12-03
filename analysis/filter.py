@@ -91,8 +91,6 @@ def stretch(z, dx, dy, low=1.0, high=99.0, gamma=1.5, dark_features=True):
 
 
 def clahe(z, dx, dy, clip=0.01, tile_um=None):
-    """Contrast-limited adaptive histogram equalisation (local contrast; evens out
-    background variations). tile_um = tile size in µm (default 1/8 of the image)."""
     lo, hi = np.percentile(z, [0.5, 99.5])
     n = np.clip((z - lo) / (hi - lo), 0, 1)
     ks = None if tile_um is None else max(8, int(tile_um / dx))
@@ -100,14 +98,6 @@ def clahe(z, dx, dy, clip=0.01, tile_um=None):
 
 
 def local_contrast(z, dx, dy, tile_um=5.0, pct=95.0, feature_is_low=True):
-    """
-    Divide by the local pit depth so every pit has depth ~1 wherever it is in the image.
-    (Pit contrast often fades across a scan - tip wear, feedback, drift - and a single
-    global threshold then misses the shallow region.)
-    The local depth is the `pct` percentile of the depth in tiles of `tile_um` µm
-    (each tile should hold several pits), bilinearly interpolated and smoothed.
-    Input must be levelled (land ~ 0). Output: land ~ 0, pits ~ -1 (dimensionless).
-    """
     depth = -z if feature_is_low else z
     ny, nx = z.shape
     ty, tx = max(8, int(round(tile_um / dy))), max(8, int(round(tile_um / dx)))
@@ -139,7 +129,6 @@ DEFAULT = [("level", {})]
 
 
 def preset_for(path):
-    """Preset of the nearest parent folder that has one (Data/BR/5scan/x.nid -> "BR")."""
     for parent in Path(path).parents:
         if parent.name in PRESETS:
             return PRESETS[parent.name]
@@ -147,13 +136,6 @@ def preset_for(path):
 
 
 def run(z, dx, dy, steps):
-    """
-    Apply `steps` = [(name, {options}), ...] in order.
-    Returns dict:
-      stages   : [(label, image), ...] starting with the raw (plane-levelled) image
-      height   : last image still in nm (after denoising, before any enhancement)
-      enhanced : final image (same as height if there is no enhancement step)
-    """
     stages = [("raw (plane levelled)", plane_level(z))]
     cur, height = z, None
     for name, opts in steps:
@@ -168,7 +150,6 @@ def run(z, dx, dy, steps):
 
 
 def spectra(z, dx, dy):
-    """Mean power spectra along X (rows) and along Y (columns)."""
     zz = z - z.mean()
     px = np.mean(np.abs(np.fft.rfft(zz * np.hanning(z.shape[1]), axis=1)) ** 2, axis=0)
     py = np.mean(np.abs(np.fft.rfft(zz.T * np.hanning(z.shape[0]), axis=1)) ** 2, axis=0)
@@ -177,7 +158,6 @@ def spectra(z, dx, dy):
 
 
 def plot(result, title="", zoom=1 / 3, show=True):
-    """Stages side by side: full image, centre zoom, and X / Y spectra."""
     stages, dx, dy = result["stages"], result["dx"], result["dy"]
     n = len(stages)
     fig, ax = plt.subplots(3, n, figsize=(3.6 * n, 10), layout="constrained", squeeze=False)

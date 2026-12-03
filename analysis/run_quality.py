@@ -17,7 +17,6 @@ def _expected(edges, B, span, Ntot):
 
 
 def _merge(O, E, min_e=MIN_EXPECTED):
-    """Merge consecutive bins until each expects >= min_e (the remainder joins the last)."""
     Om, Em, o, e = [], [], 0.0, 0.0
     for oi, ei in zip(O, E):
         o += oi; e += ei
@@ -112,17 +111,6 @@ def plot(L, q, title=""):
 
 
 def steps(q, l, s_l_stat, s_l_meas, s_L_meas, expect_min, expect_span, alt_min, alt_span):
-    """Shortest bin and span of the comb in units of the step l, derivative-method errors.
-
-    shortest  z = mu_min / l
-        s_z^2 = (s_mu / l)^2 + (mu s_l / l^2)^2        (stat and meas parts separately;
-        s_mu,stat = sd / sqrt(N_eff),  s_mu,meas = s_L_meas = noise-floor length error)
-    span      S = (mu_max - mu_min) / l
-        s_S^2 = (s_mu_max^2 + s_mu_min^2) / l^2 + (S s_l / l)^2
-        the noise-floor length error is common to all lengths -> cancels in the difference,
-        so only l carries a measurement part.  The edge offset d also cancels: S is the
-        cleanest test of which code is on the disc.
-    """
     B = q["B"]
     i0, i1 = 0, len(B["mu"]) - 1
     mu0, mu1 = B["mu"][i0], B["mu"][i1]

@@ -15,7 +15,6 @@ Z_SCALE = {"m": (1e9, "nm")}
 
 
 def parse_header(text):
-    """Return {section_name: {key: value}} from the INI-style .nid header."""
     sections, current = {}, None
     for line in text.splitlines():
         line = line.strip()

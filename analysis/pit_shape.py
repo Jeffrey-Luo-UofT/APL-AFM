@@ -27,7 +27,6 @@ def _sample(z, dx, dy, X, Y):
 
 
 def depths(features, t, z, dx, dy):
-    """Per-pit background, core depth, max depth [nm] (in place: f['bg'], f['depth_nm'] ...)."""
     t, n = _frame(t)
     ny, nx = z.shape
     Xg, Yg = (np.arange(nx) + 0.5) * dx, (np.arange(ny) + 0.5) * dy
@@ -90,7 +89,6 @@ def profiles(features, t, z, dx, dy):
 
 
 def _fwhm_slope(x, y):
-    """Apparent FWHM and max wall slope (deg) of a pit profile y(x) (pit negative, nm; x in µm)."""
     d = -y
     i0 = np.nanargmax(d)
     half = d[i0] / 2
@@ -212,7 +210,6 @@ def plot(D, P, features, z, dx, dy, title="", disc=None):
 
 
 def main(track_result, z, dx, dy, title="", disc=None, show=True):
-    """track_result: return value of analysis.track.main; z: height image in nm."""
     feats = track_result["features"]
     t = track_result["grouping"]["t"]
     D = depths(feats, t, z, dx, dy)

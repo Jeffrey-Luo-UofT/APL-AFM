@@ -20,7 +20,6 @@ N0 = RUNS[0]
 
 
 def maxentropic():
-    """Expected run-length frequencies P(n) for a maximum-entropy (1,7) sequence."""
     lam = optimize.brentq(lambda x: np.sum(x ** -RUNS.astype(float)) - 1, 1.01, 2.0)
     p = lam ** -RUNS.astype(float)
     return p / p.sum(), lam
@@ -94,7 +93,6 @@ def fit(L, sL=0.0, fixed_l=None):
 
 
 def run(L, sL):
-    """Channel bit (comb or fit) + mixture + assignment.  Returns (model, assignment, comb)."""
     comb = comb_estimate(L)
     if L_MODE == "comb":
         m = fit(L, sL, fixed_l=comb["l"])
@@ -116,15 +114,11 @@ def assign(L, m):
 
 
 def comb_scan(L, ls=np.linspace(0.04, 0.16, 1201)):
-    """Comb periodogram |mean exp(2 pi i L / l)|^2 vs l (offset-free test for a length quantum)."""
     S = np.abs(np.exp(2j * np.pi * L[:, None] / ls[None, :]).mean(0)) ** 2
     return ls, S
 
 
 def comb_estimate(L, n_boot=N_BOOT, seed=0):
-    """Channel bit from the comb periodogram peak in L_RANGE; SE from a bootstrap
-    (peak searched within ±15 % of the full-data peak so the 2l harmonic is not picked).
-    Significance: under random lengths N*S ~ Exp(1), so p ~ n_trials * exp(-N*S)."""
     ls = np.linspace(*L_RANGE, 1101)
     _, S = comb_scan(L, ls)
     i = np.argmax(S)
@@ -172,7 +166,6 @@ def report(L, m, a, pitch_scale=None, comb=None):
 
 
 def plot(L, m, a, title="", comb=None):
-    """groups: optional array of scan labels per pit (colours the scatter)."""
     cmap = plt.get_cmap("viridis", len(RUNS))
     fig, ax = plt.subplots(2, 2, figsize=(13, 10), layout="constrained")
     fig.suptitle(f"1,7PP run lengths  |  {title}  |  l = {m['l'] * 1e3:.1f} ± {m['se_l'] * 1e3:.1f} nm",

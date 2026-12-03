@@ -36,7 +36,6 @@ SAVE_FIG = False
 
 
 def fit_feature(contour_xy):
-    """Least-squares ellipse and circle through outline points (N x 2, µm)."""
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         em, cm = measure.EllipseModel(), measure.CircleModel()
@@ -137,7 +136,6 @@ def detect_canny(z, dx, dy):
 
 
 def lattice_power(P, thetas, ks):
-    """|sum_j exp(2πi k v_j)|^2 / N^2 for every (theta, k); v = distance across the track."""
     out = np.empty((len(thetas), len(ks)))
     for i, th in enumerate(thetas):
         v = P @ np.array([-np.sin(th), np.cos(th)])
@@ -146,12 +144,6 @@ def lattice_power(P, thetas, ks):
 
 
 def group_tracks(feats):
-    """
-    Assign pits to tracks by finding the set of equally spaced parallel lines
-    (angle theta, pitch p) that the centres line up on best: maximise the
-    'periodogram' |sum exp(2πi v/p)|^2 of the across-track coordinates v.
-    Missing pits and tracks don't matter; each pit gets an integer track index.
-    """
     P = np.array([[f["x"], f["y"]] for f in feats])
     th = np.array([f["theta"] for f in feats])
     w = np.clip(np.array([f["a"] / f["b"] for f in feats]) - 1, 0.05, None)
@@ -185,7 +177,6 @@ def group_tracks(feats):
 
 
 def _hull_outline(pts, step):
-    """Convex hull of points, resampled along its perimeter every `step` µm."""
     from scipy.spatial import ConvexHull
     h = pts[ConvexHull(pts).vertices]
     h = np.vstack([h, h[:1]])
@@ -195,12 +186,6 @@ def _hull_outline(pts, step):
 
 
 def merge_split(feats, G, dx, dy, gap=None):
-    """
-    Merge features that are one pit cut in two: same track, along-track gap between
-    their outlines < `gap`, centres within half a pit width across the track.
-    The merged outline is the convex hull of both outlines (bridges the cut),
-    refitted with an ellipse.  Returns (features, number of merges).
-    """
     gap = MERGE_GAP if gap is None else gap
     if not gap or len(feats) < 2:
         return feats, 0
@@ -238,7 +223,6 @@ def merge_split(feats, G, dx, dy, gap=None):
 
 
 def fit_track(u, v):
-    """Quadratic fit v = a + b u + c u^2 -> curvature, radius and their uncertainties."""
     u0 = u.mean()
     if len(u) >= 4:
         coef, cov = np.polyfit(u - u0, v, 2, cov=True)
@@ -257,11 +241,6 @@ def fit_track(u, v):
 
 
 def main(path=None, z=None, dx=None, dy=None, label="", show=True):
-    """
-    Run detection + track fitting.  Either give `path` (the file is loaded and
-    levelled here) or a ready image `z` with pixel sizes dx, dy [µm] (e.g. the
-    output of analysis.filter).  Returns a dict with the features and tracks.
-    """
     path = Path(path) if path is not None else Path(__file__).parents[1] / FILENAME
     if z is None:
         z, dx, dy = load_height(path, CHANNEL, DIRECTION)

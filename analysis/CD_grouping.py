@@ -20,8 +20,6 @@ def bit_length(v):
 
 
 def pit_lengths(features, t, measure=LENGTH, z=None, dx=None, dy=None, feature_is_low=True):
-    """Length of every pit [µm] and its 1-sigma uncertainty (0 where not estimated).
-    For "edgefit", pits whose fit fails get NaN."""
     if measure == "ellipse":
         L = np.array([2 * f["a"] for f in features])
         return L, np.zeros_like(L)
@@ -35,20 +33,11 @@ def pit_lengths(features, t, measure=LENGTH, z=None, dx=None, dy=None, feature_i
 
 
 def _edge_model(u, c0, c1, D, u1, u2, s1, s2):
-    """Land (c0 + c1 u) minus a pit of depth D whose two walls are blurred steps (error
-    functions) centred at u1 and u2 with widths s1, s2.  u1, u2 are the half-depth points."""
     r2 = np.sqrt(2)
     return c0 + c1 * u - D * 0.5 * (erf((u - u1) / (r2 * s1)) - erf((u - u2) / (r2 * s2)))
 
 
 def edge_fit(f, t, z, dx, dy, feature_is_low=True, margin=None, s_max=0.5, sL_max=0.2):
-    """
-    Sub-pixel pit length: sample the height along the track direction through the pit
-    centre (bilinear interpolation, half-pixel steps), average over the central 60 % of
-    the pit width, and fit `_edge_model`.  L = u2 - u1 with its standard error from the
-    fit covariance.  The model also copes with short pits whose bottom the tip cannot
-    reach (the two error functions overlap and D is extrapolated).
-    """
     nan = dict(L=np.nan, sL=np.nan, u=None, prof=None, popt=None)
     n = np.array([-t[1], t[0]])
     half, w = f["a"], f["b"]
@@ -85,7 +74,6 @@ def _unpack(p, fixed_l):
 
 
 def _components(L, mu3, l, s_edge, eps, w, span, sL=0.0):
-    """sL = per-pit length uncertainty (added in quadrature to the bin width)."""
     mu = mu3 + (RUNS - 3) * l
     s = np.sqrt(s_edge ** 2 + (eps * mu) ** 2)
     s_full = np.sqrt(s[None, :] ** 2 + np.asarray(sL, float).reshape(-1, 1) ** 2)
@@ -100,7 +88,6 @@ def _nll(p, L, fixed_l, span, sL):
 
 
 def first_peak(L):
-    """Position of the shortest well-populated cluster (anchor for 3T)."""
     x = np.linspace(L.min(), L.max(), 2000)
     kde = stats.gaussian_kde(L, bw_method=0.08)(x)
     peaks = [i for i in range(1, len(x) - 1) if kde[i] >= kde[i - 1] and kde[i] > kde[i + 1]]
@@ -261,8 +248,6 @@ def plot(L, m, a, pits, z, dx, dy, title=""):
 
 
 def plot_edge_fits(pits, a, title="", n_show=8):
-    """Height profiles along the track with the fitted two-edge model, for pits spread
-    over the length range (shortest to longest)."""
     order = np.argsort([p["edgefit"]["L"] for p in pits])
     pick = order[np.linspace(0, len(order) - 1, min(n_show, len(order))).astype(int)]
     fig, ax = plt.subplots(2, (len(pick) + 1) // 2, figsize=(14, 6), layout="constrained", squeeze=False)
@@ -283,7 +268,6 @@ def plot_edge_fits(pits, a, title="", n_show=8):
 
 
 def main(track_result, z, dx, dy, title="", show=True):
-    """track_result = return value of analysis.track.main (features + grouping)."""
     pits = track_result["features"]
     L, sL = pit_lengths(pits, track_result["grouping"]["t"], LENGTH, z, dx, dy)
     ok = np.isfinite(L) & np.isfinite(sL)

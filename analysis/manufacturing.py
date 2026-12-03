@@ -16,8 +16,6 @@ EM_ITER = 300
 
 
 def em_widths(L, m, a):
-    """Mixture with free centre, width and weight per bin + fixed-density outlier
-    component.  Starts from the grouping model m / assignment a."""
     mu, s = a["mu"].copy(), np.sqrt(a["s"] ** 2 + np.median(m["sL"]) ** 2) if np.any(m["sL"]) else a["s"].copy()
     w = m["w"][:-1].copy()
     w_out, span = m["w"][-1], m["span"]
@@ -39,8 +37,6 @@ def em_widths(L, m, a):
 
 
 def match_fb(fwd, bwd, lag_um, tol=MATCH_TOL):
-    """fwd, bwd: dicts with arrays x, y, L.  Backward centres are shifted by the scan
-    lag; mutual nearest neighbours within tol are pairs.  Returns (Lf, Lb)."""
     Pf = np.c_[fwd["x"], fwd["y"]]
     Pb = np.c_[bwd["x"] + lag_um, bwd["y"]]
     for _ in range(2):
@@ -57,8 +53,6 @@ def match_fb(fwd, bwd, lag_um, tol=MATCH_TOL):
 
 
 def measurement_noise(Lf, Lb, floor_L=0.0):
-    """Forward/backward pit-length differences, plus the noise-floor length error
-    floor_L (from series.noise_floor) added in quadrature."""
     Lbar, d = 0.5 * (Lf + Lb), Lf - Lb
     coef = np.polyfit(Lbar, d, 1)
     r = d - np.polyval(coef, Lbar)
@@ -89,7 +83,6 @@ def variance_model(B, noise):
 
 
 def _sigma(var, se, z95=1.645):
-    """sigma from a variance estimate; 95 % upper limit if not > 2 SE above zero."""
     if var > 2 * se:
         s = np.sqrt(var)
         return s, se / (2 * s), None

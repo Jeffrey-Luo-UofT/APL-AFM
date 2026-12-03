@@ -11,7 +11,6 @@ CODES = {
 
 
 def capacity(runs):
-    """lambda, C = log2 lambda, and the max-entropy distribution P(n) = lambda^-n."""
     r = np.asarray(runs, float)
     lam = optimize.brentq(lambda x: np.sum(x ** -r) - 1, 1.0001, 2.0)
     p = lam ** -r
@@ -19,8 +18,6 @@ def capacity(runs):
 
 
 def counts_from(a, runs):
-    """Hard counts of inlier pits per run length and the assignment variance per bin
-    from the posteriors a['post'] (N x K+1, last column = outlier)."""
     inl = a["P_out"] <= 0.5
     N = np.array([np.sum((a["n"] == n) & inl) for n in runs], float)
     post = a["post"][inl, :-1]
@@ -30,7 +27,6 @@ def counts_from(a, runs):
 
 
 def propagate(N, var_meas, runs):
-    """All four stages with statistical, measurement and total uncertainties."""
     runs = np.asarray(runs, float)
     ok = N > 0
     Nt = N.sum()
